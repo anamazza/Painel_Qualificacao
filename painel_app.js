@@ -877,6 +877,9 @@ function graficoParaPng(chave){
 document.addEventListener("click", e => { const b = e.target.closest("[data-png]"); if(!b) return; const g = graficoParaPng(b.dataset.png); if(g) baixarPNG(svgGrafico(g), g.nome + ".png"); });
 
 /* ---------------- trilho lateral ---------------- */
+/* 29/11/2026: notas metodológicas desabilitadas até a revisão dos textos (ver o comentário no botão btnNotas do
+   painel_base.html) */
+const NOTAS_ATIVAS = false;
 const TRILHO = [
   {alvo: "secMapa", rot: "Mapa", ico: '<svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>'},
   {alvo: "secGeral", rot: "Visão geral", ico: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'},
@@ -884,7 +887,7 @@ const TRILHO = [
   {alvo: "secLocal", rot: "Regiões e estados", ico: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'},
   {alvo: "secMat", rot: "Maternidades", ico: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>'},
   {alvo: "secMud", rot: "Mudanças de nível", ico: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>'},
-  {alvo: "secNotas", rot: "Notas metodológicas", ico: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>'},
+  ...(NOTAS_ATIVAS ? [{alvo: "secNotas", rot: "Notas metodológicas", ico: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>'}] : []),
 ];
 function montarTrilho(){
   const trilho = $("trilho");

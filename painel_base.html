@@ -92,7 +92,14 @@ section.alt .card{background:var(--mint-card)}
 .card h3{display:flex; align-items:center; gap:.5rem; flex-wrap:wrap}
 .card .fonte{font-size:.72rem; color:var(--texto-suave); margin-top:.8rem}
 .card .sub{font-size:.82rem; color:var(--texto-suave); margin-top:.3rem}
-.grid-2{display:grid; grid-template-columns:1.6fr 1fr; gap:1.1rem; align-items:start}
+/* 29/11/2026 (coordenação): na Visão geral o quadro-resumo fica abaixo do gráfico de evolução, e não ao lado; em duas
+   colunas a barra empilhada ficava espremida e as faixas saíam fora de proporção */
+.grid-2{display:grid; grid-template-columns:1fr; gap:1.1rem; align-items:start}
+#evolucao .lin .n{display:none}                                   /* coluna da nota, vazia neste gráfico */
+@media (min-width: 721px){ #evolucao .lin{grid-template-columns:minmax(104px, max-content) minmax(0, 1fr) auto} }
+#kpisGeral .kpi-lista{display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:.2rem 1.4rem}
+#kpisGeral .kpi{flex-direction:column; align-items:flex-start; gap:.15rem; border-bottom:none}
+#kpisGeral .kpi .v{text-align:left}
 .grid-2 > *{min-width:0}
 .grid-eq{display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; align-items:start}
 .grid-eq > *{min-width:0}
@@ -381,9 +388,6 @@ footer a{color:var(--verde-lima)}
     <h1 style="margin-top:.6rem; font-size:clamp(1.35rem,1rem + 1.5vw,2.1rem); max-width:1000px">Monitoramento das Ações de Apoio Institucional nas Maternidades Estratégicas para Qualificação da Gestão do Cuidado</h1>
     <p class="sub" id="heroSub">Rede de Atenção à Saúde Materna e Neonatal · classificação, a cada avaliação trimestral, dos indicadores de atenção obstétrica, atenção neonatal e gestão em cada maternidade, com leitura por Brasil, região, estado e maternidade.</p>
     <div class="hero-blocos" id="heroNiveis"></div>
-    <div class="hero-links" aria-label="Navegação">
-      <a href="https://anamazza.github.io/Indicadores_Brasil/">← Página principal dos painéis</a>
-    </div>
   </div>
 </header>
 
@@ -394,7 +398,8 @@ footer a{color:var(--verde-lima)}
   <div class="stat"><div class="num" id="statAv">—</div><div class="rot">Avaliações realizadas</div><div class="sub" id="statAvSub"></div></div>
   <div class="stat" style="background:#EAF3FB"><div class="num" id="statEP">—</div><div class="rot">Em processo de qualificação</div><div class="sub" id="statEPSub"></div></div>
   <div class="stat"><div class="num" id="statQual">—</div><div class="rot">Qualificado</div><div class="sub" id="statQualSub"></div></div>
-  <button class="stat stat-btn" id="btnNotas" title="Fonte, regras de cálculo e cobertura"><div class="num" style="font-size:1.5rem">ⓘ</div><div class="rot">Notas metodológicas</div></button>
+  <!-- 29/11/2026 (coordenação, pedido de 23/11 para todos os painéis): notas metodológicas desabilitadas até a revisão dos textos; para reabilitar, tirar o style deste botão e o hidden da seção secNotas e voltar NOTAS_ATIVAS para true no painel_app.js -->
+  <button class="stat stat-btn" id="btnNotas" style="display:none" title="Fonte, regras de cálculo e cobertura"><div class="num" style="font-size:1.5rem">ⓘ</div><div class="rot">Notas metodológicas</div></button>
 </div>
 
 <nav class="trilho" id="trilho" aria-label="Navegação do painel"></nav>
@@ -545,7 +550,7 @@ footer a{color:var(--verde-lima)}
 
 
 <!-- ========================= NOTAS ========================= -->
-<section id="secNotas" class="alt">
+<section id="secNotas" class="alt" hidden style="display:none">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Notas metodológicas</p>
