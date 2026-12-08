@@ -213,6 +213,16 @@ table.tab td .pilha{min-width:220px}
 #tabLocal thead th:nth-child(4){white-space:normal; min-width:10.5rem}
 #tabLocal td:first-child{white-space:nowrap}
 #tabLocal tr.uf td:first-child{font-weight:600}
+/* 08/12/2026: tabelas só de números não se esticam pela tela inteira (a primeira coluna ficava larga demais), e a
+   explicação do cabeçalho "Em processo de qualificação" quebra em mais de uma linha */
+#tabResumo, #tabMudMat, #tabEvolucao{width:auto; min-width:min(100%, 38rem)}
+#tabEvolucao thead th:last-child{white-space:normal; width:11rem; min-width:10.5rem}
+#tabResumo thead th:first-child{white-space:normal; width:15rem}
+/* perfil, comparação com o grupo por indicador: a barra do grupo fica com a largura que sobra */
+table.comp-tab thead th:nth-child(2){min-width:21rem}
+table.comp-tab thead th:nth-child(4){width:100%}
+table.comp-tab thead th:nth-child(5){width:10.5rem; min-width:10.5rem}
+#tabResumo td, #tabResumo th, #tabMudMat td, #tabMudMat th, #tabEvolucao td, #tabEvolucao th{padding-left:1rem; padding-right:1rem}
 table.tab td small{color:var(--texto-suave)}
 
 /* ---------------- matriz maternidades x indicadores ---------------- */
@@ -321,12 +331,18 @@ table.comp-uni td .comp-dif{text-align:center; font-size:.74rem; margin-top:.3re
 table.comp-uni td.grupo-col{background:#F1F6FB}
 table.comp-uni thead th.grupo-col{background:var(--indigo, #0A213D)}
 table.comp-uni tr.g td{text-align:left}
+/* 08/12/2026: proporção das colunas do comparador. A primeira coluna (nome da linha) tem largura fixa e as demais
+   dividem o resto por igual; com poucas colunas a tabela não se estica pela tela inteira */
+table.comp-uni{table-layout:fixed; width:100%; min-width:calc(17rem + var(--ncol, 1) * 180px); max-width:calc(17rem + var(--ncol, 1) * 430px)}
+table.comp-uni thead th:first-child{width:17rem}
+table.comp-uni tbody th{max-width:none; min-width:0}
 /* a primeira coluna (nome da linha) fica presa à esquerda enquanto as maternidades rolam para o lado */
 table.comp-uni thead th:first-child,table.comp-uni tbody th{position:sticky; left:0; z-index:1}
 table.comp-uni thead th:first-child{z-index:2}
 @media (max-width: 560px){
-  table.comp-uni tbody th{min-width:128px; max-width:140px; font-size:.78rem; overflow-wrap:anywhere}
-  table.comp-uni thead th{min-width:168px}
+  table.comp-uni{min-width:calc(8.6rem + var(--ncol, 1) * 196px)}
+  table.comp-uni thead th:first-child{width:8.6rem}
+  table.comp-uni tbody th{font-size:.78rem; overflow-wrap:anywhere}
 }
 table.comp-tab thead th:nth-child(4){min-width:240px}
 
@@ -410,7 +426,7 @@ footer a{color:var(--verde-lima)}
   body.imprime-comp #secComp .controles, body.imprime-comp #compVazio{display:none !important}
   body.imprime-comp .comp-wrap{overflow:visible !important}
   body.imprime-comp .comp-impr{display:block; font-size:.74rem; color:#4E6A5C; margin:0 0 .5rem}
-  body.imprime-comp table.comp-uni{font-size:.7rem; table-layout:fixed; width:100%}
+  body.imprime-comp table.comp-uni{font-size:.7rem; table-layout:fixed; width:100%; min-width:0; max-width:none}
   body.imprime-comp table.comp-uni th, body.imprime-comp table.comp-uni td{min-width:0 !important; padding:.22rem .2rem; overflow-wrap:anywhere}
   body.imprime-comp table.comp-uni td .pilha{min-width:0; height:20px} body.imprime-comp table.comp-uni td .pilha i{line-height:20px; font-size:.62rem}
   body.imprime-comp table.comp-uni thead th:first-child{width:24%}
