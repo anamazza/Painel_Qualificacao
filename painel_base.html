@@ -340,9 +340,14 @@ table.comp-uni tbody th{max-width:none; min-width:0}
 table.comp-uni thead th:first-child,table.comp-uni tbody th{position:sticky; left:0; z-index:1}
 table.comp-uni thead th:first-child{z-index:2}
 @media (max-width: 560px){
-  table.comp-uni{min-width:calc(8.6rem + var(--ncol, 1) * 196px)}
-  table.comp-uni thead th:first-child{width:8.6rem}
-  table.comp-uni tbody th{font-size:.78rem; overflow-wrap:anywhere}
+  table.comp-uni{min-width:calc(6.6rem + var(--ncol, 1) * 204px)}
+  table.comp-uni thead th:first-child{width:6.6rem}
+  table.comp-uni tbody th{font-size:.74rem; overflow-wrap:anywhere; padding-left:.35rem; padding-right:.3rem}
+  /* regiões e estados no celular: nome e número de maternidades mais compactos, para a barra aparecer */
+  #tabLocal td:first-child{white-space:normal; min-width:5.6rem; overflow-wrap:normal; word-break:normal; line-height:1.2}
+  #tabLocal th, #tabLocal td{padding-left:.4rem; padding-right:.4rem}
+  #tabLocal tr.uf td:first-child{padding-left:.8rem}
+  #tabLocal thead th:nth-child(2){font-size:.62rem}
 }
 table.comp-tab thead th:nth-child(4){min-width:240px}
 
