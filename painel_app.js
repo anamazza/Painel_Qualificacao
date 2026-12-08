@@ -546,7 +546,7 @@ function renderLocal(){
   const rows = linhasLocal();
   const sel = r => r.regiao === S.regiao && r.uf === S.uf && (r.tipo === "br" ? !S.regiao && !S.uf : r.tipo === "reg" ? !S.uf : true);
   $("tabLocal").innerHTML = `<thead><tr><th>Local</th><th class="r">Maternidades</th><th>Distribuição por nível</th><th class="r">${EP_TH}</th><th class="r">Não Iniciado</th><th class="r">Qualificado</th></tr></thead><tbody>` +
-    rows.map((r, k) => `<tr class="${r.tipo}${sel(r) ? " sel" : ""}"><td><button class="lk" data-k="${k}">${esc(r.rot)}</button></td>
+    rows.map((r, k) => `<tr class="${r.tipo}${sel(r) ? " sel" : ""}"><td>${esc(r.rot)}</td>
       <td class="r">${fmtInt(r.mats.length)}</td><td>${pilha(r.d, "pct")}</td>
       <td class="r ep-col"><b>${epTxt(r.d)}</b></td><td class="r">${pct(r.d.n[1], r.d.cls)}</td><td class="r">${pct(r.d.n[4], r.d.cls)}</td></tr>`).join("") + `</tbody>`;
   $("tabLocal")._rows = rows;
@@ -570,10 +570,6 @@ function montarLocal(){
     INDS_DIM[d.id].forEach(i => g.appendChild(new Option(`${IND[i].id}. ${IND[i].rot}`, "i:" + i))); sel.appendChild(g); });
   sel.addEventListener("change", () => { E.escopo = sel.value; renderLocal(); });
   $("btnCsvLocal").addEventListener("click", csvLocal);
-  $("tabLocal").addEventListener("click", e => {
-    const b = e.target.closest("button[data-k]"); if(!b) return;
-    const r = $("tabLocal")._rows[+b.dataset.k]; S.regiao = r.regiao; S.uf = r.uf; renderTudo();
-  });
 }
 
 /* ============================================================
