@@ -285,6 +285,44 @@ table.trans th.lin-rot{text-align:right; white-space:nowrap}
 table.trans td{text-align:center; padding:.5rem .3rem; border-radius:6px; font-weight:800; font-variant-numeric:tabular-nums; background:#F3F5F4; color:var(--texto)}
 table.trans td.zero{color:#B7C4BC; font-weight:600}
 .seta-av{color:var(--verde-esmeralda); font-weight:800} .seta-rec{color:var(--alerta); font-weight:800}
+/* perfil: comparação da maternidade com a média do grupo (07/12/2026) */
+.mini.comp .mini-lin{grid-template-columns:5.8rem minmax(0, 1fr) 4.5rem}
+.mini.comp .mini-lin > span:first-child{color:var(--texto)}
+.comp-dif{margin:.45rem 0 0; font-size:.8rem; text-align:right}
+@media (max-width: 560px){   /* no celular a barra ocupa a largura inteira, abaixo do nome e do percentual, para caber o rótulo de toda faixa */
+  .mini.comp .mini-lin{grid-template-columns:minmax(0, 1fr) auto; row-gap:.22rem}
+  .mini.comp .mini-lin .pilha{grid-column:1 / -1; grid-row:2}
+  .mini.comp .mini-cab > span:first-child{display:none}
+  .mini.comp .mini-cab > span:last-child{max-width:8.5rem; text-align:right}
+  .mini.comp .mini-lin .ep{justify-self:end}
+}
+table.comp-tab td .pilha{min-width:230px}
+/* comparador: indicadores nas linhas, maternidades lado a lado e a média do grupo */
+.comp-sel{min-width:230px; flex:1 1 230px}
+.comp-card{margin-bottom:1.1rem}
+.comp-wrap{overflow-x:auto; margin-top:.6rem}
+table.comp-uni th,table.comp-uni td{text-align:center; vertical-align:top}
+table.comp-uni thead th:first-child,table.comp-uni thead th:nth-child(2){text-align:center}
+table.comp-uni thead th:first-child{text-align:left}
+table.comp-uni thead th{min-width:178px}
+table.comp-uni tbody th{text-align:left; font-weight:700; font-size:.86rem; line-height:1.25; min-width:210px; max-width:300px; background:var(--branco)}
+table.comp-uni tbody th small{display:block; font-weight:600; font-size:.72rem; color:var(--texto-suave)}
+table.comp-uni tbody th b.num{display:inline-block; min-width:1.6rem; color:var(--texto-suave); font-weight:800}
+table.comp-uni tr.forte th{color:var(--verde-esmeralda); font-weight:800}
+table.comp-uni td .ep{margin-bottom:.3rem}
+table.comp-uni td .pilha{min-width:160px}
+table.comp-uni td .comp-dif{text-align:center; font-size:.74rem; margin-top:.3rem}
+table.comp-uni td.grupo-col{background:#F1F6FB}
+table.comp-uni thead th.grupo-col{background:var(--indigo, #0A213D)}
+table.comp-uni tr.g td{text-align:left}
+/* a primeira coluna (nome da linha) fica presa à esquerda enquanto as maternidades rolam para o lado */
+table.comp-uni thead th:first-child,table.comp-uni tbody th{position:sticky; left:0; z-index:1}
+table.comp-uni thead th:first-child{z-index:2}
+@media (max-width: 560px){
+  table.comp-uni tbody th{min-width:128px; max-width:140px; font-size:.78rem; overflow-wrap:anywhere}
+  table.comp-uni thead th{min-width:168px}
+}
+table.comp-tab thead th:nth-child(4){min-width:240px}
 
 /* ---------------- página da unidade (sobreposta) ---------------- */
 .pagina-perfil{position:fixed; inset:0; z-index:3000; overflow:auto; background:var(--mint); overscroll-behavior:contain}
@@ -359,6 +397,27 @@ footer a{color:var(--verde-lima)}
   body{padding-left:0 !important; background:#FFF}
   body.perfil-aberto{overflow:visible}
   body.perfil-aberto > *:not(#paginaPerfil){display:none !important}
+  /* relatório comparativo: só a seção do comparador, em folha deitada */
+  @page comparador{size:A4 landscape; margin:10mm}
+  body.imprime-comp > *:not(#secComp){display:none !important}
+  body.imprime-comp #secComp{page:comparador; padding:0; background:#FFF}
+  body.imprime-comp #secComp .controles, body.imprime-comp #compVazio{display:none !important}
+  body.imprime-comp .comp-wrap{overflow:visible !important}
+  body.imprime-comp .comp-impr{display:block; font-size:.74rem; color:#4E6A5C; margin:0 0 .5rem}
+  body.imprime-comp table.comp-uni{font-size:.7rem; table-layout:fixed; width:100%}
+  body.imprime-comp table.comp-uni th, body.imprime-comp table.comp-uni td{min-width:0 !important; padding:.22rem .2rem; overflow-wrap:anywhere}
+  body.imprime-comp table.comp-uni td .pilha{min-width:0; height:20px} body.imprime-comp table.comp-uni td .pilha i{line-height:20px; font-size:.62rem}
+  body.imprime-comp table.comp-uni thead th:first-child{width:24%}
+  body.imprime-comp table.comp-uni thead th:not(:first-child){width:calc(76% / var(--ncol, 5))}
+  body.imprime-comp table.comp-uni thead th:first-child, body.imprime-comp table.comp-uni tbody th{position:static; max-width:none}
+  body.imprime-comp table.comp-uni tbody th{font-size:.7rem} body.imprime-comp table.comp-uni tbody th small{font-size:.6rem}
+  body.imprime-comp table.comp-uni td .ep{font-size:.66rem; min-width:0; padding:.04rem .4rem; margin-bottom:.15rem}
+  body.imprime-comp table.comp-uni td .comp-dif{font-size:.6rem; margin-top:.12rem}
+  body.imprime-comp .comp-card{padding:.5rem .6rem; margin-bottom:.5rem; box-shadow:none; break-inside:auto}
+  body.imprime-comp #secComp .sec-head p:not(.eyebrow){display:none}
+  body.imprime-comp table.comp-uni tr{break-inside:avoid}
+  body.imprime-comp .nivel{min-width:0; font-size:.62rem; padding:.08rem .3rem}
+  body.imprime-comp .pilha i, body.imprime-comp .nivel, body.imprime-comp .ep, body.imprime-comp thead th, body.imprime-comp tr.g td{-webkit-print-color-adjust:exact; print-color-adjust:exact}
   .pagina-perfil{position:static !important; overflow:visible !important; background:#FFF}
   .card{break-inside:auto; box-shadow:none}
   table.perfil tr{break-inside:avoid}
@@ -520,8 +579,28 @@ footer a{color:var(--verde-lima)}
   </div>
 </section>
 
+<!-- ========================= COMPARADOR ========================= -->
+<section id="secComp" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Comparador</p>
+      <h2>Comparação entre maternidades e a média do grupo</h2>
+      <p>Escolha de uma a quatro maternidades. A última coluna é a média do grupo, formado pelas maternidades deste painel.</p>
+    </div>
+    <div class="controles" id="compSeletores"></div>
+    <div class="controles">
+      <button class="chip chip-botao" id="btnLimparComp">✕ limpar a escolha</button>
+      <button class="chip chip-botao" id="btnCsvComp">⬇ Comparação (CSV)</button>
+      <button class="chip chip-botao" id="btnPdfComp">⬇ Relatório comparativo (PDF)</button>
+    </div>
+    <p class="suave" id="compVazio" style="font-size:.86rem; margin:.2rem 0 .8rem">Nenhuma maternidade escolhida: os quadros mostram só a média do grupo.</p>
+    <div id="compConteudo"></div>
+    <div class="legenda" id="legendaComp"></div>
+  </div>
+</section>
+
 <!-- ========================= MUDANÇAS DE NÍVEL ========================= -->
-<section id="secMud" class="alt">
+<section id="secMud">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Mudanças de nível</p>

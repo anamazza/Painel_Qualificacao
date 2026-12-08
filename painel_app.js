@@ -705,6 +705,63 @@ function montarMud(){
 /* ============================================================
    7. PERFIL DA UNIDADE (página sobreposta)
    ============================================================ */
+/* ---------------- COMPARADOR (07/12/2026, coordenação) ----------------
+   Modelo dos demais painéis: indicadores nas linhas, maternidades lado a lado e a coluna da média do grupo.
+   Três quadros, na ordem pedida: eixos, dimensões e indicadores de cada dimensão. Grupo = todas as maternidades do
+   painel; a média do grupo é o percentual do conjunto (as classificações de todas as maternidades somadas). */
+const COMP_MAX = 4;
+E.comp = Array(COMP_MAX).fill("");
+const compUnidades = () => [...new Set(E.comp.filter(c => c && MAT_POR[c]))].map(c => MAT_POR[c]);
+function renderComp(){
+  const us = compUnidades(), a = S.av;
+  const cab = primeira => `<thead><tr><th>${primeira}</th>${us.map(m => `<th>${esc(m.nome)}<small>${esc(m.municipio)}/${m.uf}</small></th>`).join("")}<th class="grupo-col">Média do grupo<small>${MAT.length} maternidades</small></th></tr></thead>`;
+  const cel = (d, ref, cls) => `<td class="${cls || ""}">${epChip(d)}${pilha(d, "pct")}${ref ? `<div class="comp-dif">${difGrupoHtml(d, ref)}</div>` : ""}</td>`;
+  const linAgg = (rot, inds, cls) => { const g = dist(MAT, inds, a);
+    return `<tr class="${cls || ""}"><th scope="row">${esc(rot)}<small>${plural(inds.length, "indicador", "indicadores")}</small></th>${us.map(m => cel(dist([m], inds, a), g)).join("")}${cel(g, null, "grupo-col")}</tr>`; };
+  const faixa = rot => `<tr class="g"><td colspan="${us.length + 2}">${esc(rot)}</td></tr>`;
+  const chip = v => `<span class="nivel ${v == null ? "nsi" : "n" + v}">${v == null ? "sem informação" : esc(NIV[v].rot)}</span>`;
+  const quadro = (titulo, sub, primeira, corpo) => `<div class="card comp-card"><h3>${titulo}</h3><p class="sub">${sub}</p>
+      <div class="comp-wrap"><table class="perfil comp-uni" style="--ncol:${us.length + 1}">${cab(primeira)}<tbody>${corpo}</tbody></table></div></div>`;
+  const subAgg = `Em cada célula: ${EP_HTML} e, abaixo, o percentual dos indicadores em cada nível.`;
+  $("compConteudo").innerHTML =
+    `<p class="so-impressao comp-impr">${NOME_PAINEL} · relatório comparativo · ${esc(rotAv(a))} · gerado em ${new Date().toLocaleDateString("pt-BR")}</p>` +
+    quadro("Eixos", `${esc(rotAv(a))}. ${subAgg}`, "Eixo", linAgg("Todos os indicadores", TODOS, "forte") + EIX.map(e => linAgg(e.rot, INDS_EIXO[e.id])).join("")) +
+    quadro("Dimensões", `${esc(rotAv(a))}. ${subAgg}`, "Dimensão", EIX.map(e => faixa(e.rot) + DIM.filter(dm => dm.eixo === e.id).map(dm => linAgg(dm.rot, INDS_DIM[dm.id])).join("")).join("")) +
+    quadro("Indicadores de cada dimensão", `${esc(rotAv(a))}. Nível de cada indicador em cada maternidade. Na média do grupo: ${EP_HTML} e o percentual das maternidades em cada nível.`, "Indicador",
+      EIX.map(e => DIM.filter(dm => dm.eixo === e.id).map(dm => faixa(`${e.rot} · ${dm.rot}`) + INDS_DIM[dm.id].map(i =>
+        `<tr><th scope="row"${IND[i].texto !== IND[i].rot ? tip(esc(IND[i].texto)) : ""}><b class="num">${IND[i].id}</b> ${esc(IND[i].rot)}</th>${us.map(m => `<td>${AVS[a].realizada ? chip(m.c[i][a]) : `<span class="suave">—</span>`}</td>`).join("")}${cel(dist(MAT, [i], a), null, "grupo-col")}</tr>`).join("")).join("")).join(""));
+  $("legendaComp").innerHTML = legendaHtml(false);
+  $("compVazio").hidden = us.length > 0;
+}
+function csvComp(){
+  const us = compUnidades(), a = S.av, ep = d => { const e = emProc(d).pct; return e == null ? "" : fmt1(e); };
+  const linhas = [["Quadro", "Eixo", "Dimensão", "Nº", "Linha", "O que a célula traz", ...us.map(m => `${m.nome} (CNES ${m.cnes})`), `Média do grupo (${MAT.length} maternidades)`]];
+  const agg = (quadro, eixo, dim, rot, inds) => linhas.push([quadro, eixo, dim, "", rot, "% em processo de qualificação", ...us.map(m => ep(dist([m], inds, a))), ep(dist(MAT, inds, a))]);
+  agg("Eixos", "", "", "Todos os indicadores", TODOS); EIX.forEach(e => agg("Eixos", e.rot, "", e.rot, INDS_EIXO[e.id]));
+  DIM.forEach(dm => agg("Dimensões", EIXO_ROT[dm.eixo], dm.rot, dm.rot, INDS_DIM[dm.id]));
+  EIX.forEach(e => DIM.filter(dm => dm.eixo === e.id).forEach(dm => INDS_DIM[dm.id].forEach(i => linhas.push(["Indicadores", e.rot, dm.rot, IND[i].id, IND[i].rot,
+    "nível da maternidade; na média do grupo, % em processo de qualificação", ...us.map(m => nivelRot(m.c[i][a])), ep(dist(MAT, [i], a))]))));
+  baixarCSV(`qualificacao_comparador_${AVS[a].arq}.csv`, [cabecalhoCSV(`Comparador · ${rotAv(a)} · ${EP_COMPLETO}`), ...linhas]);
+}
+function montarComp(){
+  const caixa = $("compSeletores");
+  for(let k = 0; k < COMP_MAX; k++){
+    const lab = document.createElement("label"); lab.className = "filtro comp-sel";
+    lab.innerHTML = `<span>Maternidade ${k + 1}</span>`;
+    const s = document.createElement("select"); s.id = "selComp" + k; s.appendChild(new Option("—", ""));
+    [...new Set(MAT.map(m => m.uf))].sort((x, y) => UF_NOME[x].localeCompare(UF_NOME[y], "pt-BR")).forEach(uf => {
+      const g = document.createElement("optgroup"); g.label = UF_NOME[uf];
+      MAT.filter(m => m.uf === uf).sort(porUFNome).forEach(m => g.appendChild(new Option(`${m.nome} · ${m.municipio}`, m.cnes))); s.appendChild(g); });
+    s.addEventListener("change", () => { E.comp[k] = s.value; renderComp(); });
+    lab.appendChild(s); caixa.appendChild(lab);
+  }
+  $("btnCsvComp").addEventListener("click", csvComp);
+  $("btnLimparComp").addEventListener("click", () => { E.comp.fill(""); for(let k = 0; k < COMP_MAX; k++) $("selComp" + k).value = ""; renderComp(); });
+  /* relatório comparativo: imprime só esta seção, em folha deitada */
+  $("btnPdfComp").addEventListener("click", () => { document.body.classList.add("imprime-comp"); window.print(); });
+  window.addEventListener("afterprint", () => document.body.classList.remove("imprime-comp"));
+}
+
 let perfilAtual = null;
 function mudancaItem(x, y){
   if(x == null || y == null) return `<span class="suave">—</span>`;
@@ -712,6 +769,21 @@ function mudancaItem(x, y){
   if(x === 0 || y === 0) return `<span class="suave">mudou</span>`;
   const n = Math.abs(y - x);
   return y > x ? `<span class="seta-av">▲ ${plural(n, "nível", "níveis")}</span>` : `<span class="seta-rec">▼ ${plural(n, "nível", "níveis")}</span>`;
+}
+/* diferença, em pontos percentuais, entre o "em processo de qualificação" da maternidade e o do grupo; os dois valores
+   são arredondados antes da subtração, para a diferença fechar com os números mostrados */
+function difGrupo(a, b){
+  const x = emProc(a).pct, y = emProc(b).pct; if(x == null || y == null) return null;
+  return Math.round((Math.round(x * 10) - Math.round(y * 10))) / 10;
+}
+function difGrupoTxt(a, b){
+  const df = difGrupo(a, b);
+  return df == null ? "" : df === 0 ? "igual ao grupo" : `${fmt1(Math.abs(df))} p.p. ${df > 0 ? "acima" : "abaixo"} do grupo`;
+}
+function difGrupoHtml(a, b){
+  const df = difGrupo(a, b);
+  if(df == null) return `<span class="suave">—</span>`;
+  return df === 0 ? `<span class="suave">= igual ao grupo</span>` : `<span class="${df > 0 ? "seta-av" : "seta-rec"}">${df > 0 ? "▲" : "▼"} ${difGrupoTxt(a, b)}</span>`;
 }
 function abrirPerfil(cnes){
   const m = MAT_POR[cnes]; if(!m) return;
@@ -739,6 +811,29 @@ function abrirPerfil(cnes){
       </div>
       <div class="card bloco-eixo eixo-${e.id}"><h3>${esc(e.rot)}: nível de cada indicador nas avaliações</h3>
         <p class="sub">A última coluna compara a ${esc(AVS[PRIM].ref)} com a ${esc(AVS[ULT].ref)}.</p>${tabela(e)}</div>`; };
+  /* 07/12/2026 (coordenação): comparação da maternidade com a média do grupo, na última avaliação realizada.
+     Grupo = todas as maternidades do painel. A média do grupo é o percentual do conjunto: as classificações de todas
+     as maternidades somadas, como nas linhas de região e de estado. */
+  const compBloco = (rot, inds) => { const a = dist([m], inds, ULT), b = dist(MAT, inds, ULT);
+    return `<div class="mini comp"><p class="mini-tit">${esc(rot)}<small>${plural(inds.length, "indicador", "indicadores")}</small></p>
+      <div class="mini-lin mini-cab"><span></span><span>Percentual em cada nível</span><span>${EP_HTML}</span></div>
+      <div class="mini-lin"><span>Maternidade</span>${pilha(a, "pct")}${epChip(a)}</div>
+      <div class="mini-lin"><span>Grupo</span>${pilha(b, "pct")}${epChip(b)}</div>
+      <p class="comp-dif">${difGrupoHtml(a, b)}</p></div>`; };
+  const tabComp = `<div style="overflow-x:auto; margin-top:.5rem"><table class="perfil comp-tab">
+      <thead><tr><th>Nº</th><th>Indicador</th><th>Maternidade</th><th>Grupo<small>percentual das ${MAT.length} maternidades em cada nível</small></th><th>Grupo: ${EP_TH}</th></tr></thead>
+      <tbody>${EIX.map(e => DIM.filter(dm => dm.eixo === e.id).map(dm => `<tr class="g"><td colspan="5">${esc(e.rot)} · ${esc(dm.rot)}</td></tr>` +
+        INDS_DIM[dm.id].map(i => { const b = dist(MAT, [i], ULT);
+          return `<tr><td class="num">${IND[i].id}</td><td${IND[i].texto !== IND[i].rot ? tip(esc(IND[i].texto)) : ""}>${esc(IND[i].rot)}</td><td class="cn">${chip(m.c[i][ULT])}</td><td>${pilha(b, "pct")}</td><td class="cn">${epChip(b)}</td></tr>`; }).join("")).join("")).join("")}</tbody></table></div>`;
+  const cardComp = `<div class="card" id="cardComp">
+        <div class="eixo-cab"><h3>Comparação com a média do grupo</h3><span class="chip">Grupo: ${MAT.length} maternidades</span><button class="chip chip-botao png" data-png="perfil:comp" title="Baixar este gráfico em PNG">⬇ PNG</button></div>
+        <p class="sub">${esc(rotAv(ULT))}. A linha Maternidade traz o percentual dos indicadores desta unidade em cada nível; a linha Grupo, o percentual do conjunto das ${MAT.length} maternidades.</p>
+        <div class="legenda" style="margin:.5rem 0 .2rem">${legendaHtml(false)}</div>
+        <div class="mini-grid">${compBloco("Todos os indicadores", TODOS)}${EIX.map(e => compBloco(e.rot, INDS_EIXO[e.id])).join("")}</div>
+        <p class="grupo-tit" style="margin-top:1.3rem">Por dimensão</p>
+        <div class="mini-grid">${DIM.map(dm => compBloco(dm.rot, INDS_DIM[dm.id])).join("")}</div>
+        <p class="grupo-tit" style="margin-top:1.3rem">Por indicador</p>${tabComp}
+      </div>`;
   $("perfilConteudo").innerHTML = `
     <div class="perfil-topo">
       <div>
@@ -765,6 +860,7 @@ function abrirPerfil(cnes){
         <div class="linhas">${evol(TODOS)}</div>
         <div class="legenda">${legendaHtml(true)}</div>
       </div>
+      ${cardComp}
       ${EIX.map(blocoEixo).join("")}
       <p class="fonte">Fonte: acompanhamento trimestral da coordenação, dados de ${dataBR(DADOS.fonte.modificadoEm)}. Dados sujeitos a revisão.
         <a href="${HAB_URL}#${m.cnes}" target="_blank" rel="noopener">Ver as habilitações desta unidade no CNES (Painel de Perfil e Estrutura) →</a></p>
@@ -869,7 +965,12 @@ function graficoParaPng(chave){
   if(tipo === "perfil" && perfilAtual){ const m = perfilAtual;
     const ev = inds => REALIZADAS.map(a => { const d = dist([m], inds, a); return {rot: AVS[a].rot, sub: AVS[a].periodo, d, nota: `${d.cls} de ${d.total} classificados`}; });
     if(arg === "geral") return {nome: `qualificacao_${m.cnes}_evolucao`, titulo: m.nome, subtitulo: `${m.municipio}/${m.uf} · evolução dos ${IND.length} indicadores nas avaliações · número de indicadores em cada nível`, modo: "n", linhas: ev(TODOS)};
-    const e = EIX.find(x => x.id === arg), linhas = [{grupo: "Todas as dimensões do eixo"}, ...ev(INDS_EIXO[arg])];
+    if(arg === "comp"){ const linhas = [];
+      const par = (rot, inds) => { const a = dist([m], inds, ULT), b = dist(MAT, inds, ULT);
+        linhas.push({grupo: rot}, {rot: "Maternidade", forte: true, d: a, nota: difGrupoTxt(a, b)}, {rot: `Grupo (${MAT.length} maternidades)`, d: b}); };
+      par("Todos os indicadores", TODOS); EIX.forEach(e => par(e.rot, INDS_EIXO[e.id])); DIM.forEach(dm => par(dm.rot, INDS_DIM[dm.id]));
+      return {nome: `qualificacao_${m.cnes}_comparacao_grupo`, titulo: `${m.nome} · comparação com a média do grupo`, subtitulo: `${m.municipio}/${m.uf} · ${rotAv(ULT)} · percentual em cada nível`, modo: "pct", linhas}; }
+    const e = EIX.find(x => x.id === arg), linhas =[{grupo: "Todas as dimensões do eixo"}, ...ev(INDS_EIXO[arg])];
     DIM.filter(dm => dm.eixo === arg).forEach(dm => { linhas.push({grupo: dm.rot}); linhas.push(...ev(INDS_DIM[dm.id])); });
     return {nome: `qualificacao_${m.cnes}_${nomeArq(e.rot)}`, titulo: `${m.nome} · ${e.rot}`, subtitulo: `${m.municipio}/${m.uf} · evolução nas avaliações · número de indicadores em cada nível`, modo: "n", linhas}; }
   return null;
@@ -886,6 +987,7 @@ const TRILHO = [
   {alvo: "secInd", rot: "Indicadores", ico: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'},
   {alvo: "secLocal", rot: "Regiões e estados", ico: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'},
   {alvo: "secMat", rot: "Maternidades", ico: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>'},
+  {alvo: "secComp", rot: "Comparador", ico: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16"/><rect x="10" y="4" width="5" height="16"/><rect x="17" y="4" width="4" height="16"/></svg>'},
   {alvo: "secMud", rot: "Mudanças de nível", ico: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>'},
   ...(NOTAS_ATIVAS ? [{alvo: "secNotas", rot: "Notas metodológicas", ico: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>'}] : []),
 ];
@@ -902,9 +1004,9 @@ function montarTrilho(){
 
 /* ---------------- início ---------------- */
 function renderTudo(){
-  sincronizaRecorte(); renderMapa(); renderGeral(); renderInd(); renderLocal(); renderMatriz(); renderMud();
+  sincronizaRecorte(); renderMapa(); renderGeral(); renderInd(); renderLocal(); renderMatriz(); renderComp(); renderMud();
 }
-montarCabecalho(); montarRecorte(); montarMapa(); montarLocal(); montarMatriz(); montarMud(); montarTrilho();
+montarCabecalho(); montarRecorte(); montarMapa(); montarLocal(); montarMatriz(); montarComp(); montarMud(); montarTrilho();
 $("evolucao").addEventListener("click", e => { const b = e.target.closest("button[data-av]"); if(b){ S.av = +b.dataset.av; renderTudo(); } });
 $("listaInd").addEventListener("click", e => {
   const b = e.target.closest("button[data-i]"); if(!b) return;

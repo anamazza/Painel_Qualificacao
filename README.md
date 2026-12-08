@@ -35,6 +35,12 @@ cliques, sem internet e sem servidor.
 - **Preenchimento**: percentual de itens classificados por região e por dimensão.
 - **Perfil da unidade**: página própria de cada maternidade, com os 36 indicadores na linha de base e nas avaliações (o botão "Relatório da maternidade (PDF)" gera o relatório da unidade, com os gráficos), resumo por
   dimensão, PDF pela impressão e CSV. O endereço `index.html#<CNES>` abre o perfil direto.
+- **Comparador** (07/12/2026, pedido da coordenação): seção própria, no modelo dos demais painéis, com os indicadores
+  nas linhas, de uma a quatro maternidades lado a lado e a coluna "Média do grupo". Três quadros, nesta ordem: eixos,
+  dimensões e indicadores de cada dimensão. O grupo são todas as maternidades do painel; a média do grupo é o
+  percentual do conjunto (as classificações de todas as maternidades somadas), na avaliação escolhida na barra do
+  painel. Tem CSV e "Relatório comparativo (PDF)", que imprime só essa seção, em folha deitada. O perfil da unidade
+  traz a mesma comparação para a maternidade aberta ("Comparação com a média do grupo", com PNG).
 - **Notas metodológicas**: fonte, regras de leitura e cobertura.
 
 ## Fontes
