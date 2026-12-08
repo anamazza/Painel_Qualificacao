@@ -207,6 +207,11 @@ table.tab tr.reg td{font-weight:800}
 table.tab tr.uf td:first-child{padding-left:1.5rem}
 table.tab tr.sel td{box-shadow:inset 0 2px 0 var(--verde-fiocruz), inset 0 -2px 0 var(--verde-fiocruz)}
 table.tab td .pilha{min-width:220px}
+/* 08/12/2026: na tabela de regiões e estados, a barra da distribuição ocupa a largura que sobra e as demais colunas
+   ficam do tamanho do conteúdo; a explicação do cabeçalho "Em processo de qualificação" quebra em mais de uma linha */
+#tabLocal th:nth-child(3), #tabLocal td:nth-child(3){width:100%}
+#tabLocal thead th:nth-child(4){white-space:normal; min-width:10.5rem}
+#tabLocal td:first-child{white-space:nowrap}
 table.tab td small{color:var(--texto-suave)}
 
 /* ---------------- matriz maternidades x indicadores ---------------- */
