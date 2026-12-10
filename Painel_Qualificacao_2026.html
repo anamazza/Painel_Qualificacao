@@ -456,6 +456,13 @@ footer a{color:var(--verde-lima)}
   table.perfil thead th{font-size:.6rem}
   table.perfil thead th:first-child{width:5%} table.perfil thead th:nth-child(2){width:25%}
   table.perfil td.cn{white-space:normal}
+  /* 10/12/2026: na comparação com o grupo por indicador, cada coluna tem largura própria na folha. Com a largura da tela
+     (barra do grupo com 100%), a coluna Maternidade ficava com poucos milímetros e o nível saía escrito na vertical */
+  table.comp-tab thead th:nth-child(2){min-width:0; width:27%}
+  table.comp-tab thead th:nth-child(3){width:15%}
+  table.comp-tab thead th:nth-child(4){width:auto; min-width:0}
+  table.comp-tab thead th:nth-child(5){width:15%; min-width:0}
+  table.comp-tab td .pilha{min-width:0}
   .nivel{min-width:0; display:block; font-size:.6rem; padding:.12rem .1rem}
   *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
 }
