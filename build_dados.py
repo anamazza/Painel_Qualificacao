@@ -271,6 +271,7 @@ def main():
             tr = terr[m["cnes"]]
             maternidades[chave] = {"cnes": m["cnes"], "nome": m["nome_painel"], "nomePlanilha": s, "uf": uf, "regiao": m["regiao"],
                                    "municipio": m["municipio"], "aba": aba,
+                                   "estr": m.get("tipo_estrategica") or None,     # 28/12/2026: Estratégica matricial ou apoiada
                                    "rs": tr["regiao_saude"], "rsNome": tr["regiao_saude_nome"], "macro": tr["macrorregiao"], "macroNome": tr["macrorregiao_nome"],
                                    "latSede": float(tr["lat_sede"]), "lonSede": float(tr["lon_sede"]),      # sede do município
                                    "lat": float(m["lat"]) if m["lat"] else None, "lon": float(m["lon"]) if m["lon"] else None,

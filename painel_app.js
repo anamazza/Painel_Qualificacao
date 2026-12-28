@@ -34,7 +34,7 @@ const MAT_POR = Object.fromEntries(MAT.map(m => [m.cnes, m]));
 const HAB_URL = "https://anamazza.github.io/Indicadores_Brasil/habilitacoes/";
 
 /* estado: recorte geral (vale para todas as seções) e escolhas de cada seção */
-const S = {av: ULT, regiao: "", uf: ""};
+const S = {av: ULT, regiao: "", uf: "", tipo: ""};      // tipo: "" (todas), "matricial" ou "apoiada" (28/12/2026)
 const E = {ind: null, escopo: "todos", divisao: "macro", ordem: "uf", busca: "", de: PRIM, para: ULT, nivelMapa: "ep", pontos: true, escopoRes: "todos", eixoMat: ""};
 
 /* ---------------- utilidades ---------------- */
@@ -49,8 +49,13 @@ const normTxt = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀
 const tip = html => ` data-tip="${esc(html)}"`;
 const rotAv = i => `${AVS[i].rot} (${AVS[i].periodo})`;
 const N_AVAL = AVS.filter(a => a.n > 0).length, N_AVAL_FEITAS = AVS.filter(a => a.n > 0 && a.realizada).length;   // sem contar a linha de base
-const rotRecorte = () => S.uf ? UF_NOME[S.uf] : (S.regiao ? `Região ${S.regiao}` : "Brasil");
-const recorte = () => MAT.filter(m => (!S.regiao || m.regiao === S.regiao) && (!S.uf || m.uf === S.uf));
+/* 28/12/2026 (coordenação): as maternidades dividem-se em matriciais e apoiadas (campo "estr"). O filtro Tipo vale para
+   o painel inteiro, como a região e o estado; a "média do grupo" do comparador e do perfil continua sendo a das 50. */
+const TIPO_ROT = {matricial: "Matriciais", apoiada: "Apoiadas"}, TIPO_UM = {matricial: "Matricial", apoiada: "Apoiada"};
+const TEM_TIPO = MAT.some(m => m.estr);
+const base = () => S.tipo ? MAT.filter(m => m.estr === S.tipo) : MAT;
+const rotRecorte = () => (S.uf ? UF_NOME[S.uf] : (S.regiao ? `Região ${S.regiao}` : "Brasil")) + (S.tipo ? ` · ${TIPO_ROT[S.tipo].toLowerCase()}` : "");
+const recorte = () => base().filter(m => (!S.regiao || m.regiao === S.regiao) && (!S.uf || m.uf === S.uf));
 const porUFNome = (a, b) => a.uf.localeCompare(b.uf) || a.nome.localeCompare(b.nome, "pt-BR");
 const nivelRot = v => v == null ? "Sem informação" : NIV[v].rot;
 MAT.forEach(m => { m._busca = normTxt(`${m.nome} ${m.nomePlanilha} ${m.municipio} ${m.uf} ${UF_NOME[m.uf]} ${m.cnes}`); });
@@ -201,7 +206,13 @@ function montarRecorte(){
   REGIOES.filter(r => MAT.some(m => m.regiao === r)).forEach(r => selR.appendChild(new Option(`${r} (${MAT.filter(m => m.regiao === r).length})`, r)));
   selR.addEventListener("change", () => { S.regiao = selR.value; S.uf = ""; renderTudo(); });
   selU.addEventListener("change", () => { S.uf = selU.value; if(S.uf) S.regiao = MAT.find(m => m.uf === S.uf).regiao; renderTudo(); });
-  $("btnLimpar").addEventListener("click", () => { S.regiao = ""; S.uf = ""; renderTudo(); });
+  $("btnLimpar").addEventListener("click", () => { S.regiao = ""; S.uf = ""; S.tipo = ""; renderTudo(); });
+  const selT = $("selTipo");
+  if(TEM_TIPO){
+    selT.appendChild(new Option(`Matriciais e apoiadas (${MAT.length})`, ""));
+    ["matricial", "apoiada"].forEach(t => selT.appendChild(new Option(`${TIPO_ROT[t]} (${MAT.filter(m => m.estr === t).length})`, t)));
+    selT.addEventListener("change", () => { S.tipo = selT.value; renderTudo(); });
+  } else selT.closest(".filtro").hidden = true;
 }
 function sincronizaRecorte(){
   $("segAv").querySelectorAll("button").forEach(b => b.classList.toggle("ativo", +b.dataset.av === S.av));
@@ -210,7 +221,8 @@ function sincronizaRecorte(){
   [...new Set(MAT.filter(m => !S.regiao || m.regiao === S.regiao).map(m => m.uf))].sort((a, b) => UF_NOME[a].localeCompare(UF_NOME[b], "pt-BR"))
     .forEach(uf => selU.appendChild(new Option(`${UF_NOME[uf]} (${MAT.filter(m => m.uf === uf).length})`, uf)));
   selU.value = S.uf;
-  $("btnLimpar").hidden = !S.regiao && !S.uf;
+  $("btnLimpar").hidden = !S.regiao && !S.uf && !S.tipo;
+  $("selTipo").value = S.tipo;
   const mats = recorte(), d = dist(mats, TODOS, S.av);
   $("recorteResumo").innerHTML = `<b>${esc(rotRecorte())}</b> · ${plural(mats.length, "maternidade", "maternidades")} · ${esc(rotAv(S.av))}`;
 }
@@ -345,7 +357,7 @@ function renderMapa(){
     ${S.regiao || S.uf ? `<p style="margin-top:.8rem"><button class="chip chip-botao" data-limpar="1">✕ voltar ao Brasil</button></p>` : ""}`;
   const box = $("mapaSvg");
   if(!TEM_GEO){ box.innerHTML = `<p class="suave" style="padding:1rem">Malha dos estados não disponível nesta montagem.</p>`; return; }
-  const porUF = {}; MAT.forEach(m => { (porUF[m.uf] = porUF[m.uf] || []).push(m); });
+  const porUF = {}; base().forEach(m => { (porUF[m.uf] = porUF[m.uf] || []).push(m); });
   const noRecorte = uf => S.uf ? uf === S.uf : S.regiao ? REGIAO_UFS[S.regiao].includes(uf) : true;
   cancelAnimationFrame(animMapa); box.innerHTML = "";
   svgMapa = document.createElementNS(NS, "svg"); svgMapa.setAttribute("viewBox", (vbMapa || [0, 0, GEO.W, GEO.H]).join(" "));
@@ -374,7 +386,7 @@ function renderMapa(){
     const rotDiv = div === "macro" ? "Macrorregião de saúde" : "Região de saúde";
     GEO[div].filter(t => noRecorte(t.uf)).forEach(t => {
       const el = document.createElementNS(NS, "path"); el.setAttribute("d", t.d); el.setAttribute("class", "div " + div);
-      const ms = MAT.filter(m => String(m[div]) === String(t.id)), d = dist(ms, TODOS, S.av);
+      const ms = base().filter(m => String(m[div]) === String(t.id)), d = dist(ms, TODOS, S.av);
       el.dataset.tip = `<b>${esc(t.nome)}</b><br>${rotDiv} · ${esc(UF_NOME[t.uf])}<br>` + (ms.length
         ? `${plural(ms.length, "maternidade", "maternidades")} no painel` + (d.cls ? ` · <b>${EP_ROT}</b> (${EP_EXP}): ${epTxt(d)}` : "") + "<br>" + ms.slice().sort(porUFNome).map(m => "· " + esc(m.nome)).join("<br>")
         : "sem maternidade no painel");
@@ -413,7 +425,7 @@ function renderMapa(){
   });
   if(E.pontos){
     const gp = document.createElementNS(NS, "g");
-    MAT.filter(m => m._xy && noRecorte(m.uf)).sort((a, b) => a._xy[1] - b._xy[1]).forEach(m => {
+    base().filter(m => m._xy && noRecorte(m.uf)).sort((a, b) => a._xy[1] - b._xy[1]).forEach(m => {
       const c = document.createElementNS(NS, "circle"), d = dist([m], TODOS, S.av);
       c.dataset.x = m._xy[0].toFixed(2); c.dataset.y = m._xy[1].toFixed(2); c.dataset.dx = m._des[0].toFixed(2); c.dataset.dy = m._des[1].toFixed(2); c.setAttribute("class", "ponto");
       c.dataset.tip = `<b>${esc(m.nome)}</b><br>${esc(m.municipio)} · ${m.uf} · CNES ${m.cnes}<br>Macrorregião de saúde: ${esc(m.macroNome)}<br>${d.cls} de ${d.total} indicadores classificados` +
@@ -533,9 +545,9 @@ function rotEscopo(escopo = E.escopo){
   return t === "e" ? `Eixo ${EIXO_ROT[v]}` : t === "d" ? `Dimensão ${DIM_POR[v].rot}` : t === "i" ? `Indicador ${IND[+v].id}. ${IND[+v].rot}` : "Todos os indicadores";
 }
 function linhasLocal(){
-  const inds = indsEscopo(), rows = [{tipo: "br", rot: "Brasil", mats: MAT, regiao: "", uf: ""}];
+  const inds = indsEscopo(), rows = [{tipo: "br", rot: "Brasil", mats: base(), regiao: "", uf: ""}];
   REGIOES.forEach(r => {
-    const mr = MAT.filter(m => m.regiao === r); if(!mr.length) return;
+    const mr = base().filter(m => m.regiao === r); if(!mr.length) return;
     rows.push({tipo: "reg", rot: r, mats: mr, regiao: r, uf: ""});
     [...new Set(mr.map(m => m.uf))].sort((a, b) => UF_NOME[a].localeCompare(UF_NOME[b], "pt-BR")).forEach(uf => rows.push({tipo: "uf", rot: UF_NOME[uf], mats: mr.filter(m => m.uf === uf), regiao: r, uf}));
   });
@@ -606,8 +618,8 @@ function csvMatriz(){
     ["CNES", "Maternidade", "Município", "UF", "Região", ...IND.map(i => `${i.id}. ${i.rot}`)],
     ...lista.map(m => [m.cnes, m.nome, m.municipio, m.uf, m.regiao, ...TODOS.map(i => nivelRot(m.c[i][S.av]))])]);
 }
-const CAB_LONGO = ["CNES", "Maternidade", "Nome no registro de acompanhamento", "Município", "UF", "Região", "Eixo", "Dimensão", "Nº", "Indicador", "Avaliação", "Período", "Nível"];
-const linhasLongas = m => TODOS.flatMap(i => AVS.map((av, a) => [m.cnes, m.nome, m.nomePlanilha, m.municipio, m.uf, m.regiao, EIXO_ROT[IND[i].eixo], DIM_POR[IND[i].dim].rot, IND[i].id, IND[i].rot, av.rot, av.periodo, av.realizada ? nivelRot(m.c[i][a]) : "a realizar"]));
+const CAB_LONGO = ["CNES", "Maternidade", "Nome no registro de acompanhamento", "Tipo de Estratégica", "Município", "UF", "Região", "Eixo", "Dimensão", "Nº", "Indicador", "Avaliação", "Período", "Nível"];
+const linhasLongas = m => TODOS.flatMap(i => AVS.map((av, a) => [m.cnes, m.nome, m.nomePlanilha, TIPO_UM[m.estr] || "", m.municipio, m.uf, m.regiao, EIXO_ROT[IND[i].eixo], DIM_POR[IND[i].dim].rot, IND[i].id, IND[i].rot, av.rot, av.periodo, av.realizada ? nivelRot(m.c[i][a]) : "a realizar"]));
 function montarMatriz(){
   const sel = $("selPerfil"), selPd = $("selPerfilPd");
   [sel, selPd].forEach(s => {
@@ -836,7 +848,7 @@ function abrirPerfil(cnes){
         <p class="eyebrow" style="color:#C5E3CC">Perfil da unidade · ${NOME_PAINEL}<span class="so-impressao"> · relatório da maternidade gerado em ${new Date().toLocaleDateString("pt-BR")}</span></p>
         <h2 style="margin-top:.4rem; color:#FFF">${esc(m.nome)}</h2>
         <div class="meta">
-          <span>${esc(m.municipio)} · ${esc(UF_NOME[m.uf])}</span><span>Região ${esc(m.regiao)}</span><span class="mono">CNES ${m.cnes}</span><span>Macrorregião de saúde ${esc(m.macroNome)}</span><span>Região de saúde ${esc(m.rsNome)}</span>
+          ${m.estr ? `<span>Estratégica ${esc(m.estr)}</span>` : ""}<span>${esc(m.municipio)} · ${esc(UF_NOME[m.uf])}</span><span>Região ${esc(m.regiao)}</span><span class="mono">CNES ${m.cnes}</span><span>Macrorregião de saúde ${esc(m.macroNome)}</span><span>Região de saúde ${esc(m.rsNome)}</span>
         </div>
         ${normTxt(m.nomePlanilha) !== normTxt(m.nome) ? `<p style="margin-top:.6rem; font-size:.82rem; color:#C5E3CC">Nome no registro de acompanhamento: ${esc(m.nomePlanilha)}</p>` : ""}
       </div>

@@ -1,7 +1,7 @@
 # Relatório de leitura da planilha de qualificação
 
 - Planilha: `planilha_qualificacao_2026-11-16.xlsx` (arquivo modificado em 2026-11-16)
-- Leitura em 2026-11-21 · 50 maternidades em 27 UFs · 36 indicadores · linha de base e 4 avaliações
+- Leitura em 2026-12-28 · 50 maternidades em 27 UFs · 36 indicadores · linha de base e 4 avaliações
 
 ## Itens por avaliação (maternidade x indicador)
 
